@@ -1,3 +1,4 @@
+using System.Globalization;
 using KillMutants.Mutations;
 
 namespace KillMutants.Core.Tests.Mutations;
@@ -60,6 +61,25 @@ public class MutationScoreTests
 
         Assert.Equal("0.01%", score.ToString());
         Assert.True(score.Reaches(0.01));
+    }
+
+    /// <summary>
+    /// A threshold is the decimal that was typed, on every runtime. .NET 11 converts a double to a
+    /// decimal exactly, so a cast turned <c>66.67</c> into <c>66.670000000000001705…</c> and a score
+    /// printed <c>66.67%</c> failed <c>--break-at 66.67</c>; the suite runs on both runtimes, so the
+    /// cast fails here on the one that changed.
+    /// </summary>
+    [Theory]
+    [InlineData(66.67, "66.67")]
+    [InlineData(99.99, "99.99")]
+    [InlineData(0.01, "0.01")]
+    [InlineData(66.671, "66.671")]
+    [InlineData(0.00001, "0.00001")]
+    [InlineData(100.0, "100")]
+    public void A_threshold_is_the_decimal_that_was_typed(double threshold, string expected)
+    {
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), MutationScore.AsTyped(threshold));
+        Assert.Equal(expected, MutationScore.AsTyped(threshold).ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>The gate agrees with the line printed above it, to the hundredth.</summary>
