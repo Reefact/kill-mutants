@@ -77,6 +77,20 @@ public class AssignmentOperatorMutatorTests
         Assert.Empty(Candidates("x = y"));
     }
 
+    /// <summary>
+    /// Regression test: C# 14's null-conditional assignment. Its left side binds only inside the
+    /// <c>?.</c>, so the rewrite cannot be bound on its own, and Roslyn threw a
+    /// NullReferenceException that stopped the whole run where it should have refused the site.
+    /// </summary>
+    [Theory]
+    [InlineData("list?.Capacity += 1")]
+    [InlineData("xs?[0] -= 2")]
+    public void A_null_conditional_assignment_is_left_alone(string statement)
+    {
+        Assert.Empty(MutatorTestBase.MutateAll(
+            Mutator, "System.Collections.Generic.List<int>? list, int[]? xs", "void M({0}) { " + statement + "; }"));
+    }
+
     [Fact]
     public void Surrounding_formatting_is_preserved()
     {
