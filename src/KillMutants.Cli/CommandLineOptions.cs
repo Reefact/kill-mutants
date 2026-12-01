@@ -45,7 +45,7 @@ internal sealed record CommandLineOptions(
     IReadOnlyList<MutatorName>? WithoutMutators,
     int? VerifyKills,
     string? JsonReportPath,
-    double? Threshold,
+    decimal? Threshold,
     bool ThresholdCleared,
     string? Since,
     TimeSpan? StopAfter = null,
@@ -80,7 +80,7 @@ internal sealed record CommandLineOptions(
         IReadOnlyList<MutatorName>? withMutators = null;
         int? verifyKills = null;
         string? jsonReportPath = null;
-        double? threshold = null;
+        decimal? threshold = null;
         // Distinct from a null threshold, exactly as an empty family list is distinct from an absent
         // one: a project that keeps breakAt in killmutants.json needs a way to say "not this run",
         // and --since refuses a threshold from either source.
@@ -248,15 +248,15 @@ internal sealed record CommandLineOptions(
                     // have.
                     thresholdCleared = false;
 
-                    // IsFinite first, and not as an afterthought: TryParse accepts "NaN", and every
-                    // comparison with NaN is false - including the range check here and the one the
-                    // verdict makes at the end. A threshold of NaN therefore passes every gate and
-                    // disarms the build break silently, which is the one thing a quality gate must
-                    // never do.
-                    if (!double.TryParse(
+                    // A decimal, never a double: the gate compares the threshold that was typed. As a
+                    // double, '66.670000000000001' was the same number as '66.67' and passed a score
+                    // printed 66.67%, and on .NET 11, which converts a double to a decimal exactly,
+                    // '66.67' itself became 66.670000000000001705... and failed it. A decimal also
+                    // has no NaN, which as a double passed every range check and then every gate,
+                    // disarming the build break silently - the one thing a quality gate must never do.
+                    if (!decimal.TryParse(
                             args[index], System.Globalization.NumberStyles.Float,
-                            System.Globalization.CultureInfo.InvariantCulture, out double percentage) ||
-                        !double.IsFinite(percentage) ||
+                            System.Globalization.CultureInfo.InvariantCulture, out decimal percentage) ||
                         percentage < 0 || percentage > 100)
                     {
                         throw new ArgumentException(

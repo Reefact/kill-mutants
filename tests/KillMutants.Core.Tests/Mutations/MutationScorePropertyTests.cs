@@ -71,9 +71,9 @@ public class MutationScorePropertyTests
             (counts, hundredths) =>
             {
                 MutationScore score = MutationScore.FromCounts(counts.Detected, counts.Undetected);
-                double threshold = hundredths / 100d;
+                decimal threshold = hundredths / 100m;
 
-                Assert.Equal(Printed(score) >= threshold, score.Reaches(threshold));
+                Assert.Equal(decimal.Parse(score.ToString().TrimEnd('%'), CultureInfo.InvariantCulture) >= threshold, score.Reaches(threshold));
             },
             iter: 20_000);
     }

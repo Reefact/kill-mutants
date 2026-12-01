@@ -47,7 +47,7 @@ internal sealed record ConfigurationFile(
     IReadOnlyList<string>? Without = null,
     int? Parallel = null,
     bool? Coverage = null,
-    double? BreakAt = null,
+    decimal? BreakAt = null,
     int? VerifyKills = null,
     string? ReportJson = null,
     string? StopAfter = null,

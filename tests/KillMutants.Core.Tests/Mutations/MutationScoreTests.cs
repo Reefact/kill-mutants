@@ -1,4 +1,3 @@
-using System.Globalization;
 using KillMutants.Mutations;
 
 namespace KillMutants.Core.Tests.Mutations;
@@ -50,8 +49,8 @@ public class MutationScoreTests
 
         Assert.Equal("99.99%", score.ToString());
         Assert.Equal(99.99m, score.Percentage);
-        Assert.False(score.Reaches(100));
-        Assert.True(score.Reaches(99.99));
+        Assert.False(score.Reaches(100m));
+        Assert.True(score.Reaches(99.99m));
     }
 
     [Fact]
@@ -60,26 +59,23 @@ public class MutationScoreTests
         MutationScore score = MutationScore.FromCounts(detected: 1, undetected: 99_999);
 
         Assert.Equal("0.01%", score.ToString());
-        Assert.True(score.Reaches(0.01));
+        Assert.True(score.Reaches(0.01m));
     }
 
     /// <summary>
-    /// A threshold is the decimal that was typed, on every runtime. .NET 11 converts a double to a
-    /// decimal exactly, so a cast turned <c>66.67</c> into <c>66.670000000000001705…</c> and a score
-    /// printed <c>66.67%</c> failed <c>--break-at 66.67</c>; the suite runs on both runtimes, so the
-    /// cast fails here on the one that changed.
+    /// Two thresholds that are the same double are still two thresholds. As a double,
+    /// <c>66.670000000000001</c> equalled <c>66.67</c> and passed a score printed <c>66.67%</c>; and
+    /// .NET 11, which converts a double to a decimal exactly, turned <c>66.67</c> into
+    /// <c>66.670000000000001705…</c> and failed it. The threshold is now the decimal typed.
     /// </summary>
-    [Theory]
-    [InlineData(66.67, "66.67")]
-    [InlineData(99.99, "99.99")]
-    [InlineData(0.01, "0.01")]
-    [InlineData(66.671, "66.671")]
-    [InlineData(0.00001, "0.00001")]
-    [InlineData(100.0, "100")]
-    public void A_threshold_is_the_decimal_that_was_typed(double threshold, string expected)
+    [Fact]
+    public void Two_thresholds_that_are_the_same_double_are_told_apart()
     {
-        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), MutationScore.AsTyped(threshold));
-        Assert.Equal(expected, MutationScore.AsTyped(threshold).ToString(CultureInfo.InvariantCulture));
+        MutationScore score = MutationScore.FromCounts(detected: 2, undetected: 1);
+
+        Assert.Equal(66.67, 66.670000000000001);
+        Assert.True(score.Reaches(66.67m));
+        Assert.False(score.Reaches(66.670000000000001m));
     }
 
     /// <summary>The gate agrees with the line printed above it, to the hundredth.</summary>
@@ -88,8 +84,8 @@ public class MutationScoreTests
     {
         MutationScore score = MutationScore.FromCounts(detected: 2, undetected: 1);
 
-        Assert.True(score.Reaches(66.67));
-        Assert.False(score.Reaches(66.68));
+        Assert.True(score.Reaches(66.67m));
+        Assert.False(score.Reaches(66.68m));
     }
 
     /// <summary>
@@ -104,8 +100,8 @@ public class MutationScoreTests
         MutationScore score = MutationScore.FromCounts(detected: 1, undetected: 31);
 
         Assert.Equal("3.13%", score.ToString());
-        Assert.True(score.Reaches(3.13));
-        Assert.False(score.Reaches(3.14));
+        Assert.True(score.Reaches(3.13m));
+        Assert.False(score.Reaches(3.14m));
     }
 
     [Fact]
@@ -114,7 +110,7 @@ public class MutationScoreTests
         MutationScore score = MutationScore.FromCounts(detected: 0, undetected: 0);
 
         Assert.Null(score.Percentage);
-        Assert.False(score.Reaches(0));
+        Assert.False(score.Reaches(0m));
     }
 
     [Theory]

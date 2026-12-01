@@ -58,14 +58,27 @@ public class RefusedSettingsTests
         Assert.Contains("percentage between 0 and 100", refusal.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The file's threshold is read as a decimal, which has no NaN: the JSON reader refuses the
+    /// file rather than handing the gate a value every comparison is false for.
+    /// </summary>
     [Fact]
     public void A_threshold_that_is_not_a_number_is_refused_in_the_file()
     {
-        ArgumentException refusal = Assert.Throws<ArgumentException>(
-            () => RunSettings.From(
-                CommandLineOptions.Parse(["/work"]), new ConfigurationFile(BreakAt: double.NaN)));
+        string directory = Directory.CreateTempSubdirectory("killmutants-nan-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, ConfigurationFile.Name), "{ \"breakAt\": NaN }");
 
-        Assert.Contains("percentage between 0 and 100", refusal.Message, StringComparison.Ordinal);
+            ArgumentException refusal = Assert.Throws<ArgumentException>(
+                () => ConfigurationFile.LoadFrom(directory));
+
+            Assert.Contains("could not be read", refusal.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     /// <summary>An ordinary threshold still passes, on both routes.</summary>

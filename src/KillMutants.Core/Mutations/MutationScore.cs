@@ -96,26 +96,15 @@ public readonly record struct MutationScore
     /// run that reads <c>66.67%</c> passes <c>--break-at 66.67</c>, and one that reads
     /// <c>99.99%</c> does not pass <c>--break-at 100</c>. An undefined score reaches nothing - a run
     /// that tested nothing has demonstrated nothing (DEC0009).
+    /// <para>
+    /// The threshold is the decimal that was typed, never a double. As a double,
+    /// <c>66.670000000000001</c> was the same number as <c>66.67</c> and passed a score printed
+    /// <c>66.67%</c>; and .NET 11 converts a double to a decimal exactly, so <c>66.67</c> itself became
+    /// <c>66.670000000000001705…</c> there and failed it.
+    /// </para>
     /// </remarks>
-    public bool Reaches(double thresholdPercent) =>
-        Percentage is { } percentage && percentage >= AsTyped(thresholdPercent);
-
-    /// <summary>
-    /// A threshold as the decimal it was typed as: <c>66.67</c>, not the binary fraction nearest it.
-    /// </summary>
-    /// <remarks>
-    /// Read back from the shortest text that round-trips the double, never cast. .NET 10 rounded
-    /// <c>(decimal)66.67</c> to fifteen significant digits, which happened to give back what was
-    /// typed; .NET 11 converts exactly, to <c>66.670000000000001705…</c>, so a score printed
-    /// <c>66.67%</c> failed <c>--break-at 66.67</c> and the gate stopped agreeing with the line
-    /// above it. The shortest round-trip text is the same on every runtime, and it is what was typed.
-    /// Thresholds are percentages, well inside the range of a decimal.
-    /// </remarks>
-    public static decimal AsTyped(double thresholdPercent) =>
-        decimal.Parse(
-            thresholdPercent.ToString("R", CultureInfo.InvariantCulture),
-            NumberStyles.Float,
-            CultureInfo.InvariantCulture);
+    public bool Reaches(decimal thresholdPercent) =>
+        Percentage is { } percentage && percentage >= thresholdPercent;
 
     /// <summary>
     /// Renders the score as a percentage: <c>100%</c>, <c>66.67%</c>, or <c>n/a</c> when undefined.

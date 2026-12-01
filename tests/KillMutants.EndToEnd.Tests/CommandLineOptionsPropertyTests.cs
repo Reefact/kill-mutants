@@ -27,7 +27,7 @@ public class CommandLineOptionsPropertyTests
         public List<string>? WithoutMutators { get; set; }
         public int? VerifyKills { get; set; }
         public string? Since { get; set; }
-        public double? Threshold { get; set; }
+        public decimal? Threshold { get; set; }
         public bool ThresholdCleared { get; set; }
         public TimeSpan? StopAfter { get; set; }
         public bool StopAfterCleared { get; set; }
@@ -102,7 +102,7 @@ public class CommandLineOptionsPropertyTests
         Clearable(
             "--break-at",
             Gen.Int[0, 10_000].Select(h => (h / 100d).ToString(CultureInfo.InvariantCulture)),
-            (e, v) => (e.Threshold, e.ThresholdCleared) = (double.Parse(v, CultureInfo.InvariantCulture), false),
+            (e, v) => (e.Threshold, e.ThresholdCleared) = (decimal.Parse(v, CultureInfo.InvariantCulture), false),
             e => (e.Threshold, e.ThresholdCleared) = (null, true)),
         Clearable(
             "--stop-after",
