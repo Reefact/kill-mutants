@@ -32,8 +32,8 @@ release rather than shipping undocumented.
   threw where it should have been refused: `Linq` and `Assignment` now leave these sites alone,
   as `Linq` already did a call made directly through `?.`. Found while measuring #79 on
   `Reefact/just-dummies`, where a prototype of the family stopped on `Element?.Type.EndsWith('?')`
-  before its first mutant; the shipped `Linq` stops the same way on any of its own pairs in that
-  position.
+  before its first mutant; earlier versions of `Linq` stopped the same way on any of its own pairs
+  in that position.
 - A timeout reached with no other mutant running beside it is believed without being run again:
   it is already what the confirmation alone would measure, and the re-run paid the whole budget a
   second time to learn nothing. Every timeout of a run with one worker is in that case, and so are
