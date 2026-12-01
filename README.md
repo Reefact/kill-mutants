@@ -5,7 +5,7 @@
 | **Build** | [![ci](https://github.com/Reefact/kill-mutants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Reefact/kill-mutants/actions/workflows/ci.yml) |
 | **Quality** | [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=reefact_kill-mutants&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=reefact_kill-mutants) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=reefact_kill-mutants&metric=coverage)](https://sonarcloud.io/summary/new_code?id=reefact_kill-mutants) |
 | **Security** | [![codeql](https://github.com/Reefact/kill-mutants/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Reefact/kill-mutants/actions/workflows/codeql.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Reefact/kill-mutants/badge)](https://scorecard.dev/viewer/?uri=github.com/Reefact/kill-mutants) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16431/badge)](https://www.bestpractices.dev/projects/16431) |
-| **Package** | [![NuGet](https://img.shields.io/nuget/vpre/KillMutants)](https://www.nuget.org/packages/KillMutants) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) |
+| **Package** | [![NuGet](https://img.shields.io/nuget/vpre/KillMutants)](https://www.nuget.org/packages/KillMutants) ![.NET 10 | 11](https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4) |
 | **Project** | [![License: PolyForm Internal Use 1.0.0](https://img.shields.io/badge/License-PolyForm%20Internal%20Use%201.0.0-blue)](LICENSE) [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org) |
 
 **A mutation testing tool for .NET that finds the tests which check nothing — built for xUnit 4.**
@@ -64,8 +64,10 @@ write the test the report asks for — is the whole product.
 
 ## 📦 Install
 
-KillMutants is a `dotnet` tool. It is not on nuget.org yet, so pack it from this repository and
-install from the folder you packed into:
+KillMutants is a `dotnet` tool, built for .NET 10 and for .NET 11: it runs on whichever of the two
+runtimes the machine has. It builds the projects it measures with the .NET SDK it finds - the one on
+the `PATH` when installed as a tool - so a project on `net11.0` needs SDK 11 there. It is not on
+nuget.org yet, so pack it from this repository and install from the folder you packed into:
 
 ```bash
 dotnet pack src/KillMutants.Cli -c Release -o ./artifacts
@@ -177,7 +179,8 @@ dotnet build KillMutants.slnx -c Release
 dotnet test  --solution KillMutants.slnx -c Release
 ```
 
-The repository targets the .NET 10 SDK (pinned in `global.json`). `.github/workflows/ci.yml` holds
+The repository builds with the .NET 11 SDK (pinned in `global.json`), and its tests run on the
+.NET 10 and .NET 11 runtimes, so both have to be installed (DEC0032). `.github/workflows/ci.yml` holds
 the authoritative build and test invocation.
 
 A pull request is checked in two tiers, and the required `CI` check says which one it ran:

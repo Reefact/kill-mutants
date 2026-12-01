@@ -68,7 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     # The Test step below runs every suite, and the end-to-end suite alone took 19 minutes on a hosted
     # Linux runner on 2026-11-07. Twenty minutes for the whole job was a timeout waiting for its tag.
-    timeout-minutes: 60
+    # Raised from 60 when every suite began to run once per target framework (DEC0032).
+    timeout-minutes: 90
     # Read-only, deliberately. Everything this job runs is untrusted in the relevant sense.
     # actions: read lets the full-validation check below list ci.yml's runs; it reads, and it is the
     # whole of what that check needs.
@@ -94,7 +95,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs, as ci.yml installs them and for its reason: the package carries a build for
+          # each runtime (DEC0032), and the suites it is verified by run on both.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # A release tag bypasses every gate that protects main: branch protection protects BRANCHES, and this
       # workflow triggers on a tag push. `actions/checkout` above has no `ref:`, so it checks out the tagged

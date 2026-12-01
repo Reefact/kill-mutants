@@ -50,7 +50,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs, as ci.yml installs them: global.json asks for SDK 11 to build the tool, which
+          # is built for net10.0 and net11.0 (DEC0032).
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # This repository legitimately has no tool to run until the branch carrying it lands, and a
       # workflow that failed on that state would be red for a reason that is not a defect.
@@ -76,7 +80,7 @@ jobs:
         if: steps.tool.outputs.present == 'true'
         run: |
           set -euo pipefail
-          dotnet run --project src/KillMutants.Cli -c Release --no-build -- . \
+          dotnet run --project src/KillMutants.Cli -c Release --no-build --framework net11.0 -- . \
             --report-json killmutants-report.json
 
       # The console output scrolls past; the summary is what someone reads next Monday.

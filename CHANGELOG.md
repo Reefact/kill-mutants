@@ -16,6 +16,14 @@ release rather than shipping undocumented.
 
 ### Added
 
+- KillMutants runs on .NET 11 as well as on .NET 10. The package carries a build for each, and the
+  SDK that installs it picks the one the machine's runtime runs; it needed the .NET 10 runtime
+  before, and did not start where only .NET 11 was installed. Projects on `net11.0` were already
+  measured, given SDK 11: the compiler KillMutants reads them with is the one SDK 11 ships. Running
+  every suite on both runtimes found that .NET 11 converts a double to a decimal exactly, so
+  `--break-at 66.67` failed a score printed `66.67%` and the message named the threshold with every
+  digit of its binary fraction; the threshold is now read as the decimal that was typed. See DEC0032,
+  #135.
 - Each line of the verdict log carries `durationMs`, how long judging that mutant took: building
   it, putting it in place, running its tests, reading the result, and never the wait for a worker.
   A confirmed timeout's duration is its confirmation's alone. The JSON report carries none, so two
