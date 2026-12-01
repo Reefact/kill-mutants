@@ -22,8 +22,9 @@ release rather than shipping undocumented.
   measured, given SDK 11: the compiler KillMutants reads them with is the one SDK 11 ships. Running
   every suite on both runtimes found that .NET 11 converts a double to a decimal exactly, so
   `--break-at 66.67` failed a score printed `66.67%` and the message named the threshold with every
-  digit of its binary fraction; the threshold is now read as the decimal that was typed. See DEC0032,
-  #135.
+  digit of its binary fraction. The threshold, on the command line and in `killmutants.json`, is now
+  read and compared as the decimal that was typed, so `66.670000000000001`, which was the same double
+  as `66.67`, no longer passes a score printed `66.67%` either. See DEC0032, #135.
 - A project the .NET SDK refuses with `NETSDK1045`, a framework newer than it knows, is set aside
   with one more line: KillMutants builds with the first `dotnet` it finds - the installation it was
   started from when run as `dotnet killmutants.dll`, the `PATH` when run as an installed tool - so

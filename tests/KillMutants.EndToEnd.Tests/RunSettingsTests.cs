@@ -151,12 +151,15 @@ public class RunSettingsTests
     }
 
     [Theory]
-    [InlineData(-1d)]
-    [InlineData(101d)]
-    public void A_threshold_outside_a_percentage_is_refused_in_the_file(double breakAt)
+    [InlineData("-1")]
+    [InlineData("101")]
+    [InlineData("100.000000000000000000001")]
+    public void A_threshold_outside_a_percentage_is_refused_in_the_file(string breakAt)
     {
         ArgumentException refusal = Assert.Throws<ArgumentException>(
-            () => RunSettings.From(Asked(), new ConfigurationFile(BreakAt: breakAt)));
+            () => RunSettings.From(
+                Asked(),
+                new ConfigurationFile(BreakAt: decimal.Parse(breakAt, System.Globalization.CultureInfo.InvariantCulture))));
 
         Assert.Contains("percentage between 0 and 100", refusal.Message, StringComparison.Ordinal);
     }
@@ -261,6 +264,7 @@ public class RunSettingsTests
     [InlineData("66.67", "66.67")]
     [InlineData("66.671", "66.671")]
     [InlineData("0.00001", "0.00001")]
+    [InlineData("66.670000000000001", "66.670000000000001")]
     public void A_threshold_is_written_in_messages_with_every_digit_it_was_given(string given, string written)
     {
         Assert.Equal(written, RunSettings.From(Asked("--break-at", given), file: null).ThresholdText);

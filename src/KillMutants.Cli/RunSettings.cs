@@ -50,7 +50,7 @@ internal sealed record RunSettings(
     IReadOnlyList<MutatorName> WithoutMutators,
     int VerifyKills,
     string? JsonReportPath,
-    double? Threshold,
+    decimal? Threshold,
     string? Since,
     TimeSpan? StopAfter = null,
     string? Resume = null,
@@ -344,9 +344,9 @@ internal sealed record RunSettings(
                 $"to test again, zero or more ('verifyKills' in {ConfigurationFile.Name}).");
         }
 
-        // IsFinite for the same reason as on the command line: every comparison with NaN is false,
-        // so a threshold that is not a number passes every range check and then the verdict too.
-        if (file.BreakAt is { } breakAt && (!double.IsFinite(breakAt) || breakAt < 0 || breakAt > 100))
+        // Read as a decimal for the reason the command line reads one: the gate compares what was
+        // written, digit for digit, and JSON has no NaN to slip past the range check.
+        if (file.BreakAt is { } breakAt && (breakAt < 0 || breakAt > 100))
         {
             throw new ArgumentException(
                 $"'{breakAt.ToString(CultureInfo.InvariantCulture)}' is not a percentage between " +
@@ -424,13 +424,12 @@ internal sealed record RunSettings(
     /// <remarks>
     /// Every digit it was given, not two decimals: the gate compares the printed score with the
     /// threshold itself, so <c>--break-at 66.671</c> refuses a score printed <c>66.67%</c>, and a
-    /// message cut to two decimals would then say "66.67% is below the 66.67% threshold". Written
-    /// through <see cref="MutationScore.AsTyped"/>, which is the value <c>MutationScore.Reaches</c>
-    /// compares and keeps what was typed - <c>66.671</c>, <c>0.00001</c> - without a double's
-    /// exponent or noise. A cast would not: on .NET 11 it carries every digit of the binary fraction.
+    /// message cut to two decimals would then say "66.67% is below the 66.67% threshold". The
+    /// decimal that was typed, which is the value <c>MutationScore.Reaches</c> compares - <c>66.671</c>,
+    /// <c>0.00001</c> - without a double's exponent or noise.
     /// </remarks>
     public string ThresholdText =>
         Threshold is { } threshold
-            ? MutationScore.AsTyped(threshold).ToString(CultureInfo.InvariantCulture)
+            ? threshold.ToString(CultureInfo.InvariantCulture)
             : string.Empty;
 }
