@@ -895,7 +895,7 @@ internal sealed class ProjectDiscovery
         {
             throw new ProjectAnalysisException(
                 $"'{project.Name}' failed to restore, so there is nothing to mutate." +
-                $"{Environment.NewLine}{result.CombinedOutput}");
+                $"{Environment.NewLine}{result.CombinedOutput}{SdkTooOld.Hint(result.CombinedOutput)}");
         }
     }
 
@@ -915,7 +915,8 @@ internal sealed class ProjectDiscovery
         {
             throw new ProjectAnalysisException(
                 $"'{Path.GetFileNameWithoutExtension(projectPath)}' failed to build, so there is " +
-                $"nothing to mutate.{Environment.NewLine}{result.CombinedOutput}");
+                $"nothing to mutate.{Environment.NewLine}{result.CombinedOutput}" +
+                SdkTooOld.Hint(result.CombinedOutput));
         }
     }
 

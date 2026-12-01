@@ -24,6 +24,11 @@ release rather than shipping undocumented.
   `--break-at 66.67` failed a score printed `66.67%` and the message named the threshold with every
   digit of its binary fraction; the threshold is now read as the decimal that was typed. See DEC0032,
   #135.
+- A project the .NET SDK refuses with `NETSDK1045`, a framework newer than it knows, is set aside
+  with one more line: KillMutants builds with the first `dotnet` it finds - the installation it was
+  started from when run as `dotnet killmutants.dll`, the `PATH` when run as an installed tool - so
+  an SDK 11 elsewhere on the machine changes nothing. Found on `jbogard/MediatR`, whose `net11.0`
+  build was refused that way while SDK 11 was first on the `PATH`. See #135.
 - Each line of the verdict log carries `durationMs`, how long judging that mutant took: building
   it, putting it in place, running its tests, reading the result, and never the wait for a worker.
   A confirmed timeout's duration is its confirmation's alone. The JSON report carries none, so two

@@ -527,7 +527,8 @@ internal sealed class MsBuildQuery
         if (!result.Succeeded)
         {
             throw new ProjectAnalysisException(
-                $"MSBuild failed for '{projectPath}'.{Environment.NewLine}{result.CombinedOutput}");
+                $"MSBuild failed for '{projectPath}'.{Environment.NewLine}{result.CombinedOutput}" +
+                SdkTooOld.Hint(result.CombinedOutput));
         }
 
         return result.StandardOutput;
