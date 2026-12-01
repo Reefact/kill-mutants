@@ -425,11 +425,12 @@ internal sealed record RunSettings(
     /// Every digit it was given, not two decimals: the gate compares the printed score with the
     /// threshold itself, so <c>--break-at 66.671</c> refuses a score printed <c>66.67%</c>, and a
     /// message cut to two decimals would then say "66.67% is below the 66.67% threshold". Written
-    /// through <see cref="decimal"/>, which is the value <c>MutationScore.Reaches</c> compares and
-    /// keeps what was typed - <c>66.671</c>, <c>0.00001</c> - without a double's exponent or noise.
+    /// through <see cref="MutationScore.AsTyped"/>, which is the value <c>MutationScore.Reaches</c>
+    /// compares and keeps what was typed - <c>66.671</c>, <c>0.00001</c> - without a double's
+    /// exponent or noise. A cast would not: on .NET 11 it carries every digit of the binary fraction.
     /// </remarks>
     public string ThresholdText =>
         Threshold is { } threshold
-            ? ((decimal)threshold).ToString(CultureInfo.InvariantCulture)
+            ? MutationScore.AsTyped(threshold).ToString(CultureInfo.InvariantCulture)
             : string.Empty;
 }
