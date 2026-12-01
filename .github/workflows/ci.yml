@@ -10,12 +10,12 @@ name: ci
 #   * smoke - a pull request, by default. The whole solution is built in Release with warnings as
 #     errors, the whole of KillMutants.Core.Tests runs, and so does the part of the end-to-end suite
 #     marked [Smoke] (tests/KillMutants.EndToEnd.Tests/SmokeAttribute.cs says what earns the mark).
-#     On all three platforms, because the smoke tests launch the real command line, build real
-#     projects and start a test application per mutant, and each of those is only known to work on
-#     the platform it ran on.
+#     On Linux and Windows (macOS is out for now, #137), because the smoke tests launch the real
+#     command line, build real projects and start a test application per mutant, and each of those
+#     is only known to work on the platform it ran on.
 #   * full  - every push to main, a manual dispatch, and a pull request labelled `full-validation`.
-#     The whole of every suite, on all three platforms: exactly what this workflow ran on every pull
-#     request before the tiers existed.
+#     The whole of every suite, on Linux and Windows (macOS out for now, #137): exactly what this
+#     workflow ran on every pull request before the tiers existed.
 #
 # Why not full everywhere: measured on the hosted runners on 2026-11-07, the end-to-end suite took
 # 19 min on Linux and 41 min on Windows, against 12-19 s to build and 21-46 s for the unit tests. It
@@ -281,6 +281,14 @@ jobs:
   #
   # fail-fast is off deliberately. When a platform-specific defect exists, the useful question is
   # which platforms have it, and cancelling the other two answers that with a shrug.
+  #
+  # macOS is OUT FOR NOW, and is meant to come back (#137). From 2026-12-01 15:29 UTC no macOS job of
+  # this repository was given a runner: each one waited until its timeout-minutes ran out, which
+  # GitHub counts from the queue, and was cancelled with no step run - so the required check went
+  # red on pull requests nothing was wrong with. Linux and Windows still hold the two filesystem
+  # behaviours and the Windows command-line limit the paragraph above names; what is lost is macOS
+  # itself - its default case-insensitive volume, and a temporary directory behind the /var symbolic
+  # link, which is how the macOS leg found RB-026 before anything else did.
   test:
     name: Build and test (${{ matrix.os }}, ${{ needs.changes.outputs.tier }})
     runs-on: ${{ matrix.os }}
@@ -292,7 +300,7 @@ jobs:
         os:
           - ubuntu-latest
           - windows-latest
-          - macos-latest
+          # - macos-latest   # back once macOS jobs are given runners again, #137
     # A suite whose end-to-end tests each run a whole mutation sweep takes minutes, and more on a
     # two-core runner than on a developer's machine. Windows pays for process creation on top, and
     # every one of these tests launches several. Generous, but bounded.
@@ -431,7 +439,7 @@ jobs:
             if [ "$CODE" = false ]; then
               echo "### Documentation only: nothing was built or tested"
             elif [ "$TIER" = full ]; then
-              echo "### Full tier: every suite, on Linux, Windows and macOS"
+              echo "### Full tier: every suite, on Linux and Windows (macOS is out for now, #137)"
             elif [ "$TIER" != smoke ]; then
               echo "### No tier was decided, so nothing below can be read as tested"
             else
@@ -581,7 +589,7 @@ jobs:
             else
               gh issue create --title "$title" --body "$body
 
-          Every suite runs on Linux, Windows and macOS after each merge (see .github/workflows/ci.yml). This issue stays open while main's head is red and closes itself once it passes."
+          Every suite runs on Linux and Windows after each merge (see .github/workflows/ci.yml). This issue stays open while main's head is red and closes itself once it passes."
             fi
           fi
 
@@ -597,7 +605,7 @@ jobs:
               if [ -z "$open" ]; then
                 gh issue create --title "$title" --body "The full validation of main's head $head failed.
 
-          Every suite runs on Linux, Windows and macOS after each merge (see .github/workflows/ci.yml). This issue stays open while main's head is red and closes itself once it passes."
+          Every suite runs on Linux and Windows after each merge (see .github/workflows/ci.yml). This issue stays open while main's head is red and closes itself once it passes."
               fi
               ;;
             pending)
