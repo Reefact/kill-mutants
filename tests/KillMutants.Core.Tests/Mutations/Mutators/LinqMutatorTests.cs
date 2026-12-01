@@ -110,7 +110,9 @@ public class LinqMutatorTests
     /// <summary>
     /// What is left alone: a call with no counterpart overload, a user's <c>Any</c> whose type has no
     /// <c>All</c>, a counterpart on another type, one with another return type, one returned by
-    /// <c>ref</c> where the original returns by value, and a call through <c>?.</c>.
+    /// <c>ref</c> where the original returns by value, and a call through <c>?.</c> - directly, or
+    /// further along the chain it starts, which used to throw a NullReferenceException from Roslyn
+    /// and stop the whole run (found while measuring #79 on <c>Reefact/just-dummies</c>).
     /// </summary>
     [Theory]
     [InlineData("using System.Linq; public class C { public bool M(int[] xs) => xs.Any(); }")]
@@ -123,6 +125,8 @@ public class LinqMutatorTests
     [InlineData("public class F { private bool b; public bool Any() => b; public ref readonly bool All() => ref b; } " +
                 "public class C { public bool M(F f) => f.Any(); }")]
     [InlineData("using System.Linq; public class C { public bool? M(int[]? xs) => xs?.Any(x => x > 0); }")]
+    [InlineData("using System.Linq; public class W { public int[] Items = []; } public class C { public bool? M(W? w) => w?.Items.Any(x => x > 0); }")]
+    [InlineData("using System.Linq; public class W { public int[][] Rows = []; } public class C { public int? M(W? w) => w?.Rows[0].Min(); }")]
     public void What_has_no_twin_is_left_alone(string source)
     {
         Assert.Empty(MutateAll(source));

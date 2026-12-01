@@ -8,9 +8,16 @@ namespace KillMutants.Mutations.Mutators;
 /// Swaps compound assignment operators: <c>+=</c> becomes <c>-=</c>, and so on.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Worth its own family rather than folding into the arithmetic one: a compound assignment is a
 /// different syntax node, and it is where accumulation bugs live - a total that adds when it should
 /// subtract is exactly the kind of thing a test suite can miss while still exercising the method.
+/// </para>
+/// <para>
+/// C# 14's null-conditional assignment, <c>w?.Count += 1</c>, is not reached: its left side binds
+/// only inside the <c>?.</c>, and the rewrite cannot be bound on its own (see
+/// <see cref="ConditionalAccessReceiver"/>).
+/// </para>
 /// </remarks>
 internal sealed class AssignmentOperatorMutator : IMutator
 {
@@ -37,7 +44,8 @@ internal sealed class AssignmentOperatorMutator : IMutator
         ArgumentNullException.ThrowIfNull(semanticModel);
 
         if (node is not AssignmentExpressionSyntax assignment ||
-            !Replacements.TryGetValue(assignment.Kind(), out (SyntaxKind Expression, SyntaxKind Token) replacement))
+            !Replacements.TryGetValue(assignment.Kind(), out (SyntaxKind Expression, SyntaxKind Token) replacement) ||
+            ConditionalAccessReceiver.StartsFromOne(assignment.Left))
         {
             yield break;
         }

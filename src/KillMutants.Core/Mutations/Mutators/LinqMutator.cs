@@ -31,9 +31,10 @@ namespace KillMutants.Mutations.Mutators;
 /// never swapped for a value return, which <c>ref bool r = ref x.Any();</c> would refuse.
 /// </para>
 /// <para>
-/// A call through <c>?.</c> - <c>xs?.Any(p)</c> - is not reached in this version: its invocation
-/// does not bind on its own, outside the conditional access, and the family is measured before it
-/// grows. The whole invocation is the mutated node, so DEC0007's <c>Hit&lt;T&gt;</c> records its
+/// A call through <c>?.</c> - <c>xs?.Any(p)</c>, and <c>w?.Items.Any(p)</c> further along the same
+/// chain - is not reached in this version: its invocation does not bind on its own, outside the
+/// conditional access, and the family is measured before it grows (see
+/// <see cref="ConditionalAccessReceiver"/>). The whole invocation is the mutated node, so DEC0007's <c>Hit&lt;T&gt;</c> records its
 /// coverage as any expression's.
 /// </para>
 /// </remarks>
@@ -63,6 +64,7 @@ internal sealed class LinqMutator : IMutator
         if (node is not InvocationExpressionSyntax invocation ||
             invocation.Expression is not MemberAccessExpressionSyntax access ||
             !Counterparts.TryGetValue(access.Name.Identifier.ValueText, out string? counterpart) ||
+            ConditionalAccessReceiver.StartsFromOne(access.Expression) ||
             semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol called)
         {
             yield break;
