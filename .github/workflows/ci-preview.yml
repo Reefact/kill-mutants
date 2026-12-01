@@ -75,6 +75,18 @@ jobs:
             echo "::notice::No .NET channel is in preview today; there is nothing newer to test on."
           fi
 
+      # The runtimes the tests run on, before the preview. The suites target net10.0 and net11.0
+      # (DEC0032), and a preview SDK brings its own runtime and neither of those: without them the
+      # test hosts would not start, and this job would report the runner's image rather than the
+      # preview. Installed first, so that the preview is the newest SDK present.
+      - name: Setup the runtimes the tests run on
+        if: steps.channel.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
       - name: Setup the newest .NET preview
         if: steps.channel.outputs.present == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
