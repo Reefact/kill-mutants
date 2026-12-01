@@ -6,7 +6,7 @@
 
 These are commitments, not defaults. They are what lets the design stay small.
 
-**Supported:** xUnit 4, modern .NET (net10.0), C#, SDK-style projects.
+**Supported:** xUnit 4, modern .NET (net10.0, net11.0), C#, SDK-style projects.
 
 **Not supported, and no abstraction exists in anticipation of them:** xUnit 2 and earlier, NUnit,
 MSTest, TUnit, VSTest, .NET Framework, non-SDK project formats, `packages.config`, F#, Visual Basic.

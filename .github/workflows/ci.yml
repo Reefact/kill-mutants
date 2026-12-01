@@ -312,7 +312,11 @@ jobs:
     # The smoke tier's bound is a ceiling, not its budget - the budget is the few minutes the header
     # gives, and this only stops a run that has left it by an order of magnitude from holding a
     # runner for an hour.
-    timeout-minutes: ${{ needs.changes.outputs.tier == 'full' && 60 || 15 }}
+    #
+    # Both bounds doubled when the suites began to run once per target framework (DEC0032): each
+    # suite now runs on .NET 10 and on .NET 11, and the testing platform runs the two side by side
+    # only as far as the runner's cores allow.
+    timeout-minutes: ${{ needs.changes.outputs.tier == 'full' && 120 || 30 }}
     # Windows runners default `run:` to PowerShell, where the solution-discovery script below is not
     # a script at all. bash is present on every GitHub runner, so one shell for the job keeps the
     # platforms running the same steps rather than one transcription of them per platform.
@@ -326,7 +330,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs, not the newest alone: the tool is built for net10.0 and net11.0 (DEC0032),
+          # global.json asks for SDK 11 to build both, and each suite runs on the .NET 10 runtime as
+          # well as the 11 - the one place a difference between them, such as .NET 11's exact
+          # double-to-decimal conversion, can show before a user meets it.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # Discovered rather than hardcoded, for the same reason release-dryrun.yml discovers it, and
       # with the same tolerance: this repository legitimately has no solution until the branch
@@ -399,6 +409,10 @@ jobs:
       # against 30 min 51 s for the 308 of the whole suite on the same machine. The hosted Linux
       # runner was about 1.6 times faster than that container on the full suite, and Windows about
       # twice as slow as Linux, so the budget this step is held to is one to three minutes.
+      #
+      # That budget is per target framework. Since DEC0032 the tier runs on .NET 10 and on .NET 11:
+      # on the same four-core container on 2026-12-01, its 190 tests took 1 min 08 s and 1 min 11 s,
+      # side by side, and the floor applies to each runtime's run on its own.
       #
       # --show-slowest-tests leaves the measurement in every log, which is where the next person to
       # choose the smoke set, or to wonder why the gate got slower, will look first.

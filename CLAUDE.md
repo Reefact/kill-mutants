@@ -1,6 +1,6 @@
 # KillMutants
 
-A mutation testing tool for .NET 10. The solution is `KillMutants.slnx`, the entry point is
+A mutation testing tool for .NET 10 and .NET 11. The solution is `KillMutants.slnx`, the entry point is
 `src/KillMutants.Cli`, and `.github/workflows/ci.yml` holds the authoritative build and test
 invocation.
 

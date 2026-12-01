@@ -7,7 +7,7 @@
 Ce sont des engagements, pas des valeurs par défaut. Ce sont eux qui permettent à la conception de
 rester petite.
 
-**Supporté :** xUnit 4, .NET moderne (net10.0), C#, projets au format SDK.
+**Supporté :** xUnit 4, .NET moderne (net10.0, net11.0), C#, projets au format SDK.
 
 **Non supporté, et aucune abstraction n'existe en prévision :** xUnit 2 et antérieurs, NUnit, MSTest,
 TUnit, VSTest, .NET Framework, formats de projet non-SDK, `packages.config`, F#, Visual Basic.

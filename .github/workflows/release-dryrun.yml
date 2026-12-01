@@ -51,7 +51,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs, as release.yml installs them: a rehearsal on another toolchain rehearses
+          # nothing (DEC0032).
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # Discovery, not a hardcoded path: the rehearsal must be runnable BEFORE the repository has a
       # solution — which is the state it is in today — and must never need editing when one is added.

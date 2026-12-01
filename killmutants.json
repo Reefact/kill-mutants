@@ -12,7 +12,11 @@
 
   // Ten of our own kills are tested a second time, on their own, every run. A verdict that does
   // not survive its own repetition was never a measurement, and the only way to know is to look.
-  "verifyKills": 10
+  "verifyKills": 10,
+
+  // The unit tests run on .NET 10 and on .NET 11 (DEC0032), and a score describes one build
+  // (DEC0021): this one is the newer runtime's.
+  "targetFramework": "net11.0"
 
   // No "without" on purpose. StringLiteral and BooleanLiteral carry the least signal here - error
   // messages nothing asserts on - but they are true findings, and hiding them from ourselves is

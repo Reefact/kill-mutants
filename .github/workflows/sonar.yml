@@ -74,7 +74,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # Both SDKs, as ci.yml installs them: global.json asks for SDK 11, and the build carries
+          # both target frameworks (DEC0032).
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Setup Java
         # The SonarScanner for .NET runs on the JVM; SonarQube Cloud requires Java 17 or later.
@@ -110,6 +114,10 @@ jobs:
       # The partial scope's selection is ci.yml's smoke tier, by the same trait, so the two cannot come
       # to mean different things by "smoke". Each suite writes its own timestamped report into the
       # same directory, which the reportsPaths glob in `begin` reads all of.
+      #
+      # On .NET 11 alone, though the suites target .NET 10 as well (DEC0032). Coverage reads which
+      # lines a test reaches, and both builds compile the same source: a second run would double the
+      # time for the same reading. ci.yml is where the two runtimes are held to agree.
       - name: Build and test with coverage
         env:
           EVENT: ${{ github.event_name }}
@@ -118,14 +126,14 @@ jobs:
           dotnet restore KillMutants.slnx -p:Configuration=Release
           dotnet build KillMutants.slnx -c Release --no-restore
           if [ "$EVENT" != pull_request ]; then
-            dotnet test --solution KillMutants.slnx -c Release --no-build \
+            dotnet test --solution KillMutants.slnx -c Release --no-build --framework net11.0 \
               --coverlet --results-directory artifacts/coverage
             echo "### Full coverage: every suite" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          dotnet test --project tests/KillMutants.Core.Tests -c Release --no-build \
+          dotnet test --project tests/KillMutants.Core.Tests -c Release --no-build --framework net11.0 \
             --coverlet --results-directory artifacts/coverage
-          dotnet test --project tests/KillMutants.EndToEnd.Tests -c Release --no-build \
+          dotnet test --project tests/KillMutants.EndToEnd.Tests -c Release --no-build --framework net11.0 \
             --filter-trait "Tier=Smoke" \
             --coverlet --results-directory artifacts/coverage
           {

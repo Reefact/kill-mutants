@@ -397,7 +397,7 @@ public class CommandLineTests
             Path.ChangeExtension(reportPath, ".jsonl"), TestContext.Current.CancellationToken);
 
         Dictionary<string, string> logged = lines
-            .Select(line => JsonDocument.Parse(line).RootElement)
+            .Select(line => JsonElement.Parse(line))
             .ToDictionary(
                 line => line.GetProperty("key").GetString()!,
                 line => line.GetProperty("status").GetString()!);
