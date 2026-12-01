@@ -23,10 +23,13 @@ compiler. The tool references Roslyn 5.12, the compiler that SDK 11.0.100 ships,
 reads C# 15. The same run, with the tool forced onto the .NET 11 runtime alone
 (`DOTNET_ROLL_FORWARD=LatestMajor`), reached the same verdict on every mutant.
 
-The SDK that builds the measured projects is the one installed beside the runtime that runs the tool:
-on Linux, .NET resolves the `dotnet` the tool starts from its own directory before the `PATH`. A run
-of the tool from an installation that holds only SDK 10 refuses a `net11.0` project with `NETSDK1045`,
-whatever the `PATH` names.
+Running the tool and measuring a project ask for different things: the first needs a runtime the
+tool was built for, the second an SDK that knows the project's framework, and a machine can hold a
+runtime with no SDK at all. The SDK the tool builds with is the first `dotnet` it resolves. Started
+as `dotnet killmutants.dll`, that is the installation it runs from, since .NET resolves a bare
+`dotnet` from the process's own directory before the `PATH`: a run from an installation holding only
+SDK 10 refused a `net11.0` project with `NETSDK1045` while SDK 11 was first on the `PATH`. Installed
+as a tool, the command is beside no `dotnet`, and the `PATH` decides.
 
 Microsoft documents roll-forward to a later major version as possible and does not promise that an
 application behaves the same on it. A .NET tool package may carry one build per target framework,
@@ -53,9 +56,10 @@ The roll-forward measurement shows that nothing breaks today, on one repository,
 does not show it for every family, every repository, or the next patch of either runtime; a build
 per runtime turns that hope into something CI establishes on every change.
 
-The SDK that builds the measured projects follows the runtime that runs the tool. A build for
-`net11.0` is the one an installation holding only .NET 11 picks, and such an installation also holds
-SDK 11, which is what a `net11.0` project needs: the two requirements meet in the same installation.
+The decision settles the runtime the tool runs on, and only that. Measuring a `net11.0` project
+still takes an SDK that knows `net11.0`, which a runtime does not bring and which the tool resolves
+whichever of its builds runs: the two requirements stay separate, and the second is left where it
+was, to the SDK the tool finds.
 
 ## Alternatives considered
 
@@ -99,7 +103,7 @@ SDK 11, which is what a `net11.0` project needs: the two requirements meet in th
 
 * Bring `global.json` and every workflow that builds to SDK 11, and run the tests on both runtimes.
 * Say in the README which runtimes the tool runs on.
-* Say plainly, when SDK 10 refuses a `net11.0` project with `NETSDK1045`, that the tool has to be
-  run from an installation that holds SDK 11.
+* Say plainly, when an SDK refuses a project's framework with `NETSDK1045`, which `dotnet` the tool
+  built with and how it found it, so that the developer knows which SDK to change.
 * Keep the Roslyn the tool references at least at the version of the compiler of the newest SDK
   supported.
