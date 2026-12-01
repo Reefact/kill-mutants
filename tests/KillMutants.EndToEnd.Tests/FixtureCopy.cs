@@ -510,6 +510,27 @@ internal sealed class FixtureCopy : IDisposable
     public static FixtureCopy CreateMultiTargetedSuiteProject() => CopyOf(FixtureDirectory("multitargetsuite"));
 
     /// <summary>
+    /// Moves the suite and its library to a framework no installed SDK knows, so that the build is
+    /// refused with <c>NETSDK1045</c>, as SDK 10 refuses <c>net11.0</c>.
+    /// </summary>
+    public void TargetAFrameworkNoSdkKnows()
+    {
+        foreach (string project in new[]
+                 {
+                     Path.Combine(Root, "Sample.Library", "Sample.Library.csproj"),
+                     Path.Combine(Root, "Sample.Library.Tests", "Sample.Library.Tests.csproj"),
+                 })
+        {
+            File.WriteAllText(
+                project,
+                File.ReadAllText(project).Replace(
+                    "<TargetFramework>net10.0</TargetFramework>",
+                    "<TargetFramework>net99.0</TargetFramework>",
+                    StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>
     /// Writes the suite's framework with the plural property and one entry, which is how a project
     /// that expects to gain a second one is often written. Its outer build has no
     /// <c>TargetFramework</c> any more than a project with two.
