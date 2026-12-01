@@ -182,7 +182,7 @@ the authoritative build and test invocation.
 
 A pull request is checked in two tiers, and the required `CI` check says which one it ran:
 
-| Tier | When | What it runs, on Linux, Windows and macOS |
+| Tier | When | What it runs, on Linux and Windows (macOS is out for now, #137) |
 | ---- | ---- | ------------------------------------------ |
 | smoke | a pull request, by default | the Release build with warnings as errors, every unit and property test, and the end-to-end tests marked `[Smoke]` |
 | full | every push to `main`, a manual run, a pull request labelled `full-validation`, and a pull request touching a path the smoke tier cannot vouch for | every suite, end-to-end included |
