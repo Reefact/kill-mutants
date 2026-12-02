@@ -111,10 +111,15 @@ internal sealed class MathMethodMutator : IMutator
             };
         }
 
-        ExpressionSyntax rounded = argument;
-
-        while (true)
+        // Each stage is asked, not only the innermost: in `(double)(int)x` the value rounded is the
+        // `int` the cast truncated to, whatever `x` was before it (review of #139).
+        for (ExpressionSyntax rounded = argument; ;)
         {
+            if (IsIntegral(semanticModel.GetTypeInfo(rounded).Type))
+            {
+                return true;
+            }
+
             switch (rounded)
             {
                 case ParenthesizedExpressionSyntax parenthesized:
@@ -123,12 +128,10 @@ internal sealed class MathMethodMutator : IMutator
                 case CastExpressionSyntax cast:
                     rounded = cast.Expression;
                     continue;
+                default:
+                    return false;
             }
-
-            break;
         }
-
-        return IsIntegral(semanticModel.GetTypeInfo(rounded).Type);
     }
 
     private static bool IsIntegral(ITypeSymbol? type) => type?.SpecialType is

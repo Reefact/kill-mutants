@@ -19,9 +19,9 @@ release rather than shipping undocumented.
 - Two default families swap a call for its twin, as `Linq` does. `StringMethod` swaps the calls
   that pick a side, a case or a direction: `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`,
   `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`,
-  `IndexOf`/`LastIndexOf` and `IndexOfAny`/`LastIndexOfAny`. It leaves alone an index search that is
-  only compared to tell found from not found, `s.IndexOf(c) >= 0` or `!= -1`, where the first
-  occurrence and the last give the same answer. `MathMethod` swaps a static arithmetic function for
+  `IndexOf`/`LastIndexOf` and `IndexOfAny`/`LastIndexOfAny`. It leaves alone a search of the whole
+  sequence that is only compared to tell found from not found, `s.IndexOf(c) >= 0` or `!= -1`,
+  where the first occurrence and the last give the same answer. `MathMethod` swaps a static arithmetic function for
   each replacement Stryker.NET's math mutator names, `Floor` for `Ceiling`, `Sin` for `Sinh`, `Cos`
   and `Tan`, `Log` for `Exp` and `Pow`, and `Min` for `Max`. It leaves alone a `Floor` or `Ceiling`
   of an integer, which rounds to itself either way. Stryker.NET runs neither family by default. On

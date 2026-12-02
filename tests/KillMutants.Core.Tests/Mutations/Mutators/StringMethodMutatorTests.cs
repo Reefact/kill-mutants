@@ -92,7 +92,9 @@ public class StringMethodMutatorTests
 
     /// <summary>
     /// <c>== 0</c> and <c>&gt; 0</c> ask where the element is - first or not - and the swap can change
-    /// that answer, as can any other use of the index.
+    /// that answer, as can any other use of the index. So can a presence test on a bounded search:
+    /// <c>"ab".IndexOf('a', 1)</c> looks forward from 1 and finds nothing, <c>LastIndexOf('a', 1)</c>
+    /// looks back from 1 and finds the <c>a</c> (review of #139).
     /// </summary>
     [Theory]
     [InlineData("bool M(string s) => s.IndexOf('.') == 0;", "s.LastIndexOf('.')")]
@@ -100,6 +102,10 @@ public class StringMethodMutatorTests
     [InlineData("bool M(string s) => s.IndexOf('.') >= 1;", "s.LastIndexOf('.')")]
     [InlineData("bool M(string s) => s.IndexOf('.') is 0;", "s.LastIndexOf('.')")]
     [InlineData("string M(string s) => s.Substring(s.IndexOf('.'));", "s.LastIndexOf('.')")]
+    [InlineData("bool M(string s) => s.IndexOf('a', 1) >= 0;", "s.LastIndexOf('a', 1)")]
+    [InlineData("bool M(string s) => s.LastIndexOf('a', 3, 2) != -1;", "s.IndexOf('a', 3, 2)")]
+    [InlineData("bool M(string s) => s.IndexOfAny(['a'], 1) < 0;", "s.LastIndexOfAny(['a'], 1)")]
+    [InlineData("bool M(System.Collections.Generic.List<int> xs) => xs.IndexOf(3, 1) >= 0;", "xs.LastIndexOf(3, 1)")]
     public void A_search_that_asks_where_is_still_swapped(string member, string replacement)
     {
         Assert.Equal([replacement], Replacements(Member(member)));

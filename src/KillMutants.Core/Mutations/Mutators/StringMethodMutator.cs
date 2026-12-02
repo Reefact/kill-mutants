@@ -25,8 +25,8 @@ namespace KillMutants.Mutations.Mutators;
 /// a limit.
 /// </para>
 /// <para>
-/// An index search read only as a presence test is left out - <c>s.IndexOf(c) &gt;= 0</c>,
-/// <c>&lt; 0</c>, <c>!= -1</c> and their kin. A first occurrence and a last one exist together, so
+/// An index search over the whole sequence read only as a presence test is left out -
+/// <c>s.IndexOf(c) &gt;= 0</c>, <c>&lt; 0</c>, <c>!= -1</c> and their kin. A first occurrence and a last one exist together, so
 /// the swap cannot change the answer: 20 of the 24 equivalents of that measurement were this shape,
 /// and Stryker, which filters nothing, keeps the family off by default instead. <c>== 0</c> and
 /// <c>&gt; 0</c> ask <em>where</em> the element is, and are swapped.
@@ -60,13 +60,24 @@ internal sealed class StringMethodMutator : IMutator
 
         string name = TwinSwap.NameOf(invocation);
 
-        if (name.Contains("IndexOf", StringComparison.Ordinal) && IsReadAsPresence(invocation, semanticModel))
+        if (name.Contains("IndexOf", StringComparison.Ordinal) &&
+            !IsBounded(called) &&
+            IsReadAsPresence(invocation, semanticModel))
         {
             return [];
         }
 
         return TwinSwap.Swap(Name, invocation, called, Counterparts[name], semanticModel);
     }
+
+    /// <summary>
+    /// True when the search starts from a given index or covers a given count, which the two
+    /// directions read differently: <c>IndexOf('a', 1)</c> looks from 1 to the end and
+    /// <c>LastIndexOf('a', 1)</c> from 1 back to the start, so <c>"ab"</c> has an <c>a</c> for one and
+    /// not for the other, and a presence test can tell them apart (review of #139).
+    /// </summary>
+    private static bool IsBounded(IMethodSymbol called) =>
+        called.OriginalDefinition.Parameters.Any(parameter => parameter.Name is "startIndex" or "index" or "count");
 
     /// <summary>
     /// True when the index <paramref name="call"/> returns is only compared in a way that tells found

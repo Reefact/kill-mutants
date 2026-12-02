@@ -71,11 +71,16 @@ public class MathMethodMutatorTests
         Assert.Equal([replacement], Replacements(Member(member)));
     }
 
-    /// <summary>An integer rounds to itself either way, so the swap cannot change the result.</summary>
+    /// <summary>
+    /// An integer rounds to itself either way, so the swap cannot change the result - including a
+    /// floating value truncated by a cast before it is rounded (review of #139).
+    /// </summary>
     [Theory]
     [InlineData("double M(int i) => Math.Floor((double)i);")]
     [InlineData("decimal M(long i) => Math.Ceiling((decimal)(i));")]
     [InlineData("double M(int i) => double.Floor(i);")]
+    [InlineData("double M(double x) => Math.Floor((double)(int)x);")]
+    [InlineData("double M(double x) => Math.Ceiling((double)((long)x));")]
     [InlineData("double M() => Math.Ceiling(3.0);")]
     [InlineData("decimal M() => Math.Floor(2m);")]
     public void A_rounding_of_an_integer_is_left_alone(string member)
