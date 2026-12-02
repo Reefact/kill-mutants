@@ -15,6 +15,8 @@ public class MutatorCatalogTests
     private static readonly MutatorName StringLiteral = MutatorName.Create("StringLiteral");
     private static readonly MutatorName NumericLiteral = MutatorName.Create("NumericLiteral");
     private static readonly MutatorName Linq = MutatorName.Create("Linq");
+    private static readonly MutatorName StringMethod = MutatorName.Create("StringMethod");
+    private static readonly MutatorName MathMethod = MutatorName.Create("MathMethod");
 
     [Fact]
     public void The_default_catalog_runs_every_family_but_the_opt_in_ones()
@@ -35,6 +37,15 @@ public class MutatorCatalogTests
         Assert.Equal([NumericLiteral], MutatorCatalog.OptInNames);
         Assert.DoesNotContain(NumericLiteral, MutatorCatalog.Default.Mutators.Select(m => m.Name));
         Assert.Contains(Linq, MutatorCatalog.Default.Mutators.Select(m => m.Name));
+    }
+
+    /// <summary>Both run unless left out, unlike Stryker.NET's, which run at its Advanced level (DEC0033).</summary>
+    [Fact]
+    public void String_and_math_methods_run_by_default()
+    {
+        Assert.Contains(StringMethod, MutatorCatalog.Default.Mutators.Select(m => m.Name));
+        Assert.Contains(MathMethod, MutatorCatalog.Default.Mutators.Select(m => m.Name));
+        Assert.DoesNotContain(MathMethod, MutatorCatalog.Of(unwanted: [MathMethod]).Mutators.Select(m => m.Name));
     }
 
     [Fact]

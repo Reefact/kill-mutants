@@ -5,7 +5,7 @@
 
 Un **mutateur** est une règle qui réécrit une forme de code en une erreur précise. Les mutateurs
 sont regroupés en **familles**, et chaque famille pose une question à vos tests. Cette page liste
-les seize familles, ce que chacune demande, comment choisir celles qui s'exécutent, et ce que le
+les dix-huit familles, ce que chacune demande, comment choisir celles qui s'exécutent, et ce que le
 catalogue laisse volontairement tranquille.
 
 ## Ce qu'une famille demande
@@ -29,7 +29,7 @@ combien vos tests en ont attrapés — le nombre à regarder avant de décider c
 
 ## Le catalogue
 
-Quinze familles s'exécutent par défaut. `NumericLiteral` ne s'exécute que sur demande.
+Dix-sept familles s'exécutent par défaut. `NumericLiteral` ne s'exécute que sur demande.
 
 | Famille | Réécrit | En |
 | --- | --- | --- |
@@ -48,7 +48,9 @@ Quinze familles s'exécutent par défaut. `NumericLiteral` ne s'exécute que sur
 | `Pattern` | `x is P`, `x is T`, et les patterns à l'intérieur d'un `is` | le test inversé ; la borne d'un pattern relationnel décalée et inversée ; chaque branche d'un `or` ou d'un `and` supprimée |
 | `StringLiteral` | `"text"` | `""`, et `""` en une chaîne non vide |
 | `Statement` | une instruction qui ne fait qu'appeler quelque chose — `f();`, `await f();`, `x?.f();`, `new X();` — et un `yield return` | `{ }` |
-| `Linq` | un appel à l'une de onze paires — `Any`/`All`, `Min`/`Max`, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` | son pendant, quand le pendant est un jumeau : même type conteneur, même type de retour |
+| `Linq` | un appel à l'une de onze paires — `Any`/`All`, `Min`/`Max` sur une séquence, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` | son pendant, quand le pendant est un jumeau : même type conteneur, même type de retour |
+| `StringMethod` | un appel qui choisit un côté, une casse ou un sens — `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`, `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`, `IndexOf`/`LastIndexOf`, `IndexOfAny`/`LastIndexOfAny` — sauf si une recherche sur toute la séquence ne sert qu'à tester la présence (`>= 0`, `< 0`, `!= -1`…) | son pendant, quand le pendant est un jumeau |
+| `MathMethod` | un appel statique à une fonction arithmétique — `Min`/`Max`, `MinMagnitude`/`MaxMagnitude`, `Floor`/`Ceiling` (sauf s'il arrondit un entier), `BitIncrement`/`BitDecrement`, les fonctions trigonométriques et hyperboliques, `Exp`, `Log`, `Pow`, `ReciprocalEstimate`, `ReciprocalSqrtEstimate` | chaque remplacement que nomme le mutateur mathématique de Stryker.NET, quand c'est un jumeau — `Sin` devient `Sinh`, `Cos` et `Tan` |
 | `NumericLiteral` *(activée à la demande, opt-in)* | un littéral entier qui initialise une constante, un champ ou une propriété | `n + 1` et `n - 1` |
 
 Trois propriétés valent pour toutes, et ce sont elles qui rendent un verdict fiable :
@@ -89,7 +91,17 @@ de la méthode appelée — déclaré sur le même type, retournant le même typ
 d'`ImmutableArray` est atteint comme l'est celui d'`Enumerable`, et une méthode de votre cru qui ne
 fait que partager le nom est laissée tranquille
 ([DEC0024](../decisions/0024-an-opt-in-linq-family-swaps-a-method-for-its-twin-on-the-same-type-fr.md),
-[DEC0027](../decisions/0027-linq-runs-by-default-and-without-leaves-it-out-fr.md)).
+[DEC0027](../decisions/0027-linq-runs-by-default-and-without-leaves-it-out-fr.md)). `StringMethod` et
+`MathMethod` suivent la même règle : l'`IndexOf` d'une liste et `MathF.Floor` sont atteints comme
+ceux d'une chaîne et de `Math`. Un `Min` ou un `Max` statique qui n'est pas une extension,
+`Math.Max` ou `int.Max`, relève de `MathMethod` ; une extension, `xs.Max()`, relève de `Linq`
+([DEC0033](../decisions/0033-string-and-math-methods-are-swapped-for-their-twin-by-default-fr.md)).
+
+**`StringMethod` et `MathMethod` écartent ce qui ne peut pas changer.** `s.IndexOf(c) >= 0` demande
+si `c` est présent, et la dernière occurrence existe exactement quand la première existe : l'échange
+n'est donc jamais fait sur un test de présence ; `s.IndexOf(c) == 0` demande où est `c`, et il est
+échangé. `Math.Floor((double)n)` d'un entier n'est pas non plus échangé avec `Ceiling` : les deux
+renvoient `n`.
 
 ## Choisir un catalogue
 

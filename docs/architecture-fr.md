@@ -109,11 +109,14 @@ la composition. Voir DEC0011 pour ce à quoi sert ce contrat.
 | Résultats | `KillMutants.Reporting` | `MutationTestReport`, écritures console et JSON, progression |
 | CLI | `KillMutants.Cli` | `dotnet killmutants`, seuils et codes de sortie (DEC0009) |
 
-**Le catalogue.** Seize familles, chacune un `IMutator` distinct, chacune avec ses propres tests et
-chacune exercée de bout en bout contre un vrai projet de fixture. Quinze s'exécutent par défaut ;
-`NumericLiteral` ne s'exécute que lorsque `--with` l'ajoute ou que `--mutators` la nomme (DEC0019).
-`Linq` était sur demande jusqu'à ce qu'elle ait été mesurée (DEC0024), et s'exécute par défaut depuis
-(DEC0027).
+**Le catalogue.** Dix-huit familles, chacune un `IMutator` distinct, chacune avec ses propres tests
+et chacune vérifiée contre un corpus de C# compilé, pour des mutants qui compilent et changent ce qui
+est émis ; toutes sauf `Linq`, `StringMethod`, `MathMethod` et `NumericLiteral` sont aussi exercées de
+bout en bout contre un vrai projet de fixture. Dix-sept s'exécutent par défaut ; `NumericLiteral` ne
+s'exécute que lorsque `--with` l'ajoute ou que `--mutators` la nomme (DEC0019). `Linq` était sur
+demande jusqu'à ce qu'elle ait été mesurée (DEC0024), et s'exécute par défaut depuis (DEC0027).
+`StringMethod` et `MathMethod` sont entrées mesurées dans le catalogue par défaut, et ont repris
+`Math.Min` et `Max` à `Linq` (DEC0033).
 
 | Famille | Réécrit | En |
 |---|---|---|
@@ -133,7 +136,9 @@ chacune exercée de bout en bout contre un vrai projet de fixture. Quinze s'exé
 | `StringLiteral` | `"texte"` | `""`, et `""` en une chaîne non vide |
 | `Statement` | une instruction qui ne fait qu'appeler quelque chose : `f();`, `await f();`, `x?.f();`, `new X();` - sauf si elle assigne une variable (`=` ou `out`) ou appelle une méthode `[Conditional]` ; et un `yield return`, sauf s'il assigne une variable ou s'il est le seul de son itérateur (#62) | `{ }` - DEC0020 |
 | `NumericLiteral` *(sur demande)* | un littéral entier dans l'initialiseur d'une constante, d'un champ ou d'une propriété, hors d'un motif - une `const` seulement quand son propre projet la lit | `n + 1` et `n - 1`, chacun seulement s'il garde le type du littéral et tient dans le type où il est utilisé |
-| `Linq` | un appel à l'un des membres de onze paires - `Any`/`All`, `Min`/`Max`, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` - quand la contrepartie se lie à une jumelle : une méthode du même type conteneur, avec le même type de retour, retourné de la même façon | la contrepartie - DEC0024 |
+| `Linq` | un appel à l'un des membres de onze paires - `Any`/`All`, `Min`/`Max` sauf statiques hors extension, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` - quand la contrepartie se lie à une jumelle : une méthode du même type conteneur, avec le même type de retour, retourné de la même façon | la contrepartie - DEC0024 |
+| `StringMethod` | un appel à l'un des membres de sept paires - `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`, `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`, `IndexOf`/`LastIndexOf`, `IndexOfAny`/`LastIndexOfAny` - quand la contrepartie se lie à une jumelle, sauf quand une recherche d'index sur toute la séquence, sans index de départ ni nombre d'éléments, n'est comparée que pour distinguer trouvé de non trouvé (`>= 0`, `< 0`, `> -1`, `<= -1`, `== -1`, `!= -1`, dans un sens ou dans l'autre ou en motif) | la contrepartie - DEC0033 |
+| `MathMethod` | un appel à une méthode statique qui n'est pas une extension, nommée `Min`, `Max`, `MinMagnitude`, `MaxMagnitude`, `Floor`, `Ceiling`, `BitIncrement`, `BitDecrement`, une fonction trigonométrique ou hyperbolique, `Exp`, `Log`, `Pow`, `ReciprocalEstimate` ou `ReciprocalSqrtEstimate`, sauf un `Floor` ou un `Ceiling` qui arrondit un entier | chaque remplacement que nomme le mutateur mathématique de Stryker.NET et qui se lie à une jumelle : `Min` ↔ `Max`, `Floor` ↔ `Ceiling`, `Sin` → `Sinh`, `Cos`, `Tan`, `Log` → `Exp`, `Pow` - DEC0033 |
 
 **Ce qu'il ne mute délibérément pas.** Le catalogue est sélectif et non exhaustif : chaque mutant
 coûte une exécution de tests, donc un opérateur gagne sa place au signal qu'il porte. L'inventaire

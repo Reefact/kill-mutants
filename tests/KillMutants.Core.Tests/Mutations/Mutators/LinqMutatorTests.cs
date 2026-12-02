@@ -131,4 +131,25 @@ public class LinqMutatorTests
     {
         Assert.Empty(MutateAll(source));
     }
+
+    /// <summary>
+    /// A static <c>Min</c> or <c>Max</c> that is not an extension is arithmetic, and
+    /// <c>MathMethod</c>'s since DEC0033: this family swapped <c>Math.Min</c> without saying so, and
+    /// <c>--without Linq</c> silenced it with the sequences' extremes.
+    /// </summary>
+    [Theory]
+    [InlineData("int M(int a, int b) => System.Math.Min(a, b);")]
+    [InlineData("float M(float a, float b) => System.MathF.Max(a, b);")]
+    [InlineData("int M(int a, int b) => int.Max(a, b);")]
+    public void An_arithmetic_min_or_max_is_left_to_MathMethod(string member)
+    {
+        Assert.Empty(MutateAll(Member(member)));
+    }
+
+    /// <summary>An extension written in its static form is still an extension, and still this family's.</summary>
+    [Fact]
+    public void A_sequence_extreme_written_as_a_static_call_stays_here()
+    {
+        Assert.Equal(["Enumerable.Min(xs)"], Replacements(Member("int M(int[] xs) => Enumerable.Max(xs);")));
+    }
 }

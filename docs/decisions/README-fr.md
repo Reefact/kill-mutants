@@ -143,3 +143,4 @@ celle qui empêche un agent de merger une pull request.
 | [DEC0030](0030-a-dependabot-pull-request-needs-no-agreement-while-its-head-is-dependabots-own-signed-commit-fr.md) | Une pull request de Dependabot n'a pas besoin du Contributor Agreement tant que sa tête est le propre commit signé de Dependabot | Accepté |
 | [DEC0031](0031-a-verdict-log-line-carries-the-judgements-duration-which-the-report-does-not-fr.md) | Une ligne du journal des verdicts porte la durée de son jugement, que le rapport JSON ne porte pas | Accepté |
 | [DEC0032](0032-the-tool-is-built-for-each-supported-runtime-fr.md) | L'outil est compilé pour .NET 10 et pour .NET 11, et le runtime de la machine choisit sa version | Accepté |
+| [DEC0033](0033-string-and-math-methods-are-swapped-for-their-twin-by-default-fr.md) | `StringMethod` et `MathMethod` échangent par défaut une méthode avec sa jumelle, d'après les listes de Stryker.NET, et `Math.Min` et `Max` quittent `Linq` | Accepté |

@@ -30,6 +30,8 @@ internal sealed class MutatorCatalog
         new StringLiteralMutator(),
         new StatementMutator(),
         new LinqMutator(),
+        new StringMethodMutator(),
+        new MathMethodMutator(),
     ]);
 
     /// <summary>
