@@ -16,6 +16,21 @@ release rather than shipping undocumented.
 
 ### Added
 
+- Two default families swap a call for its twin, as `Linq` does. `StringMethod` swaps the calls
+  that pick a side, a case or a direction: `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`,
+  `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`,
+  `IndexOf`/`LastIndexOf` and `IndexOfAny`/`LastIndexOfAny`. It leaves alone an index search that is
+  only compared to tell found from not found, `s.IndexOf(c) >= 0` or `!= -1`, where the first
+  occurrence and the last give the same answer. `MathMethod` swaps a static arithmetic function for
+  each replacement Stryker.NET's math mutator names, `Floor` for `Ceiling`, `Sin` for `Sinh`, `Cos`
+  and `Tan`, `Log` for `Exp` and `Pow`, and `Min` for `Max`. It leaves alone a `Floor` or `Ceiling`
+  of an integer, which rounds to itself either way. Stryker.NET runs neither family by default. On
+  four repositories these swaps found fourteen untested sides - a `TrimEnd('.')`, a `PadRight`
+  alignment, an `EndsWith(separator)` that let a sibling directory such as `out-evil` through - and
+  20 of their 24 equivalent mutants were presence tests, which are now left alone. The trigonometric
+  functions, `Exp`, `Log` and `Pow` were in no code measured. `--without StringMethod` or `--without
+  MathMethod` leaves either out. A series started before this change does not continue across it,
+  since its plan names another catalogue. See DEC0033, #79.
 - KillMutants runs on .NET 11 as well as on .NET 10. The package carries a build for each, and the
   SDK that installs it picks the one the machine's runtime runs; it needed the .NET 10 runtime
   before, and did not start where only .NET 11 was installed. Projects on `net11.0` were already
@@ -40,6 +55,11 @@ release rather than shipping undocumented.
 
 ### Changed
 
+- `Linq` no longer swaps `Math.Min` and `Math.Max`, which it did without saying so: a `Min` or
+  `Max` that is static and not an extension, `Math.Max`, `MathF.Max` or `int.Max`, is now
+  `MathMethod`'s, and one that is an extension, `xs.Max()` or `Enumerable.Max(xs)`, stays `Linq`'s.
+  A project that left them out with `--without Linq` now needs `--without MathMethod` as well, and
+  `--mutators Linq` no longer makes them. See DEC0033, #79.
 - A call further along a `?.` chain, `w?.Items.Any(p)`, and C# 14's null-conditional assignment,
   `w?.Count += 1`, no longer stop the run with a `NullReferenceException` thrown from Roslyn while
   the mutants are generated. Their rewrite binds only inside the `?.`, and binding it on its own

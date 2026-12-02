@@ -1,5 +1,4 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace KillMutants.Mutations.Mutators;
@@ -19,28 +18,30 @@ namespace KillMutants.Mutations.Mutators;
 /// type; <c>First</c> ↔ <c>Last</c> is equivalent on a single element (#63).
 /// </para>
 /// <para>
-/// The rule names no class. A call is swapped when the counterpart <em>binds</em>, in the same place,
-/// to a method of the same containing type with the same return type, returned the same way. That is
-/// what reaches <c>System.Linq.ImmutableArrayExtensions.Any</c> - which is where
-/// <c>candidates.Any(...)</c> binds in a Roslyn analyzer, and one of the two gaps that motivated the
-/// family - as well as <c>Enumerable</c> and <c>Queryable</c>, and leaves alone a user's own
-/// <c>Any()</c> whose type declares no <c>All</c>. A user type that declares both with the same
-/// shape is swapped: its author made them comparable. Binding the whole swapped call speculatively
-/// is what RB-011 does for operators, and the twin test on top is what makes every mutant compile
-/// by construction: the call's value keeps its type wherever it is used, and a <c>ref</c> return is
-/// never swapped for a value return, which <c>ref bool r = ref x.Any();</c> would refuse.
+/// The rule names no class (see <see cref="TwinSwap"/>). That is what reaches
+/// <c>System.Linq.ImmutableArrayExtensions.Any</c> - which is where <c>candidates.Any(...)</c> binds in
+/// a Roslyn analyzer, and one of the two gaps that motivated the family - as well as
+/// <c>Enumerable</c> and <c>Queryable</c>, and leaves alone a user's own <c>Any()</c> whose type
+/// declares no <c>All</c>. A user type that declares both with the same shape is swapped: its author
+/// made them comparable.
+/// </para>
+/// <para>
+/// <c>Min</c> ↔ <c>Max</c> stops at a static method that is not an extension, <c>Math.Max</c> or
+/// <c>int.Max</c>: that one is arithmetic, and <c>MathMethod</c> swaps it (DEC0033). Until then this
+/// family swapped <c>Math.Min</c> and <c>Math.Max</c> without saying so, and <c>--without Linq</c>
+/// silenced them with the sequences' extremes.
 /// </para>
 /// <para>
 /// A call through <c>?.</c> - <c>xs?.Any(p)</c>, and <c>w?.Items.Any(p)</c> further along the same
 /// chain - is not reached in this version: its invocation does not bind on its own, outside the
 /// conditional access, and the family is measured before it grows (see
-/// <see cref="ConditionalAccessReceiver"/>). The whole invocation is the mutated node, so DEC0007's <c>Hit&lt;T&gt;</c> records its
-/// coverage as any expression's.
+/// <see cref="ConditionalAccessReceiver"/>). The whole invocation is the mutated node, so DEC0007's
+/// <c>Hit&lt;T&gt;</c> records its coverage as any expression's.
 /// </para>
 /// </remarks>
 internal sealed class LinqMutator : IMutator
 {
-    private static readonly Dictionary<string, string> Counterparts = BothWays(
+    private static readonly Dictionary<string, string[]> Counterparts = TwinSwap.BothWays(
         ("Any", "All"),
         ("Min", "Max"),
         ("MinBy", "MaxBy"),
@@ -61,60 +62,14 @@ internal sealed class LinqMutator : IMutator
     {
         ArgumentNullException.ThrowIfNull(semanticModel);
 
-        if (node is not InvocationExpressionSyntax invocation ||
-            invocation.Expression is not MemberAccessExpressionSyntax access ||
-            !Counterparts.TryGetValue(access.Name.Identifier.ValueText, out string? counterpart) ||
-            ConditionalAccessReceiver.StartsFromOne(access.Expression) ||
-            semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol called)
+        if (!TwinSwap.IsACall(
+                node, semanticModel, Counterparts.ContainsKey, out InvocationExpressionSyntax invocation,
+                out IMethodSymbol called) ||
+            (TwinSwap.NameOf(invocation) is "Min" or "Max" && TwinSwap.IsArithmetic(called)))
         {
-            yield break;
+            return [];
         }
 
-        // The name token alone changes, so explicit type arguments - `xs.Any<int>(p)` - and the
-        // receiver, the arguments and their lambdas are bound again exactly as written.
-        InvocationExpressionSyntax swapped = invocation.ReplaceNode(
-            access.Name,
-            access.Name.WithIdentifier(
-                SyntaxFactory.Identifier(counterpart).WithTriviaFrom(access.Name.Identifier)));
-
-        if (semanticModel
-                .GetSpeculativeSymbolInfo(invocation.SpanStart, swapped, SpeculativeBindingOption.BindAsExpression)
-                .Symbol is not IMethodSymbol twin ||
-            !IsATwinOf(called, twin))
-        {
-            yield break;
-        }
-
-        yield return new MutationCandidate(Name, invocation, swapped.WithTriviaFrom(invocation));
-    }
-
-    /// <summary>
-    /// True when <paramref name="twin"/> is declared on the type <paramref name="called"/> is, and
-    /// returns the same type the same way - by value, by <c>ref</c>, or by <c>ref readonly</c>.
-    /// </summary>
-    /// <remarks>
-    /// The containing types are compared by their definitions, so that a pair declared on a generic
-    /// type is one pair whatever the type arguments. The return types are compared constructed, as
-    /// the calls bind them: <c>Min</c> and <c>Max</c> over an <c>int[]</c> both return <c>int</c>, and
-    /// that is the equality that keeps the call's value fitting where it stood.
-    /// </remarks>
-    private static bool IsATwinOf(IMethodSymbol called, IMethodSymbol twin) =>
-        SymbolEqualityComparer.Default.Equals(
-            called.ContainingType.OriginalDefinition, twin.ContainingType.OriginalDefinition) &&
-        SymbolEqualityComparer.Default.Equals(called.ReturnType, twin.ReturnType) &&
-        called.ReturnsByRef == twin.ReturnsByRef &&
-        called.ReturnsByRefReadonly == twin.ReturnsByRefReadonly;
-
-    private static Dictionary<string, string> BothWays(params (string, string)[] pairs)
-    {
-        Dictionary<string, string> map = new(StringComparer.Ordinal);
-
-        foreach ((string one, string other) in pairs)
-        {
-            map[one] = other;
-            map[other] = one;
-        }
-
-        return map;
+        return TwinSwap.Swap(Name, invocation, called, Counterparts[TwinSwap.NameOf(invocation)], semanticModel);
     }
 }

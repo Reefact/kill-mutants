@@ -142,7 +142,7 @@ Every option has a key; anything on the command line wins.
 | --- | --- |
 | [Documentation index](docs/README.md) | everything, organised, in English and French |
 | [Core concepts](docs/guides/core-concepts-en.md) | what a mutant is, the five verdicts, how the score is computed |
-| [The mutators](docs/guides/mutators-en.md) | the sixteen families, what each asks of your tests, and how to choose |
+| [The mutators](docs/guides/mutators-en.md) | the eighteen families, what each asks of your tests, and how to choose |
 | [Reading a report](docs/guides/reading-a-report-en.md) | the console report, the JSON report, the exit codes |
 | [Judging a pull request](docs/guides/pull-requests-en.md) | `--since`: a verdict on a change, in seconds |
 | [Continuous integration](docs/guides/continuous-integration-en.md) | gates, deadlines, series, a ready-made GitHub Actions job |

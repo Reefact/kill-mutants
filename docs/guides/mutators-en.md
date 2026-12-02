@@ -5,7 +5,7 @@
 
 A **mutator** is a rule that rewrites one kind of code into one specific mistake. Mutators are
 grouped into **families**, and each family asks your tests one question. This page lists the
-sixteen families, what each one asks, how to choose which ones run, and what the catalogue leaves
+eighteen families, what each one asks, how to choose which ones run, and what the catalogue leaves
 alone on purpose.
 
 ## What a family asks
@@ -29,7 +29,7 @@ your tests caught — the number to look at before deciding what to keep.
 
 ## The catalogue
 
-Fifteen families run by default. `NumericLiteral` runs only when asked for.
+Seventeen families run by default. `NumericLiteral` runs only when asked for.
 
 | Family | Rewrites | Into |
 | --- | --- | --- |
@@ -48,7 +48,9 @@ Fifteen families run by default. `NumericLiteral` runs only when asked for.
 | `Pattern` | `x is P`, `x is T`, and the patterns inside an `is` | the test negated; a relational pattern's boundary shifted and negated; each arm of an `or` or `and` dropped |
 | `StringLiteral` | `"text"` | `""`, and `""` into a non-empty string |
 | `Statement` | a statement that only calls something — `f();`, `await f();`, `x?.f();`, `new X();` — and a `yield return` | `{ }` |
-| `Linq` | a call to one of eleven pairs — `Any`/`All`, `Min`/`Max`, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` | its counterpart, when the counterpart is a twin: same containing type, same return type |
+| `Linq` | a call to one of eleven pairs — `Any`/`All`, `Min`/`Max` on a sequence, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` | its counterpart, when the counterpart is a twin: same containing type, same return type |
+| `StringMethod` | a call that picks a side, a case or a direction — `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`, `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`, `IndexOf`/`LastIndexOf`, `IndexOfAny`/`LastIndexOfAny` — unless the index is only tested for presence (`>= 0`, `< 0`, `!= -1`…) | its counterpart, when the counterpart is a twin |
+| `MathMethod` | a static call to an arithmetic function — `Min`/`Max`, `MinMagnitude`/`MaxMagnitude`, `Floor`/`Ceiling` (unless it rounds an integer), `BitIncrement`/`BitDecrement`, the trigonometric and hyperbolic functions, `Exp`, `Log`, `Pow`, `ReciprocalEstimate`, `ReciprocalSqrtEstimate` | each replacement Stryker.NET's math mutator names, when it is a twin — `Sin` becomes `Sinh`, `Cos` and `Tan` |
 | `NumericLiteral` *(opt-in)* | an integer literal initialising a constant, a field or a property | `n + 1` and `n - 1` |
 
 Three properties hold across all of them, and they are what makes a verdict trustworthy:
@@ -85,7 +87,16 @@ killmutants --mutators NumericLiteral   # this one alone
 called — declared on the same type, returning the same type. So `ImmutableArray`'s `Any` is reached
 as `Enumerable`'s is, and a method of your own that merely shares a name is left alone
 ([DEC0024](../decisions/0024-an-opt-in-linq-family-swaps-a-method-for-its-twin-on-the-same-type-en.md),
-[DEC0027](../decisions/0027-linq-runs-by-default-and-without-leaves-it-out-en.md)).
+[DEC0027](../decisions/0027-linq-runs-by-default-and-without-leaves-it-out-en.md)). `StringMethod` and
+`MathMethod` follow the same rule, so a list's `IndexOf` and `MathF.Floor` are reached as a
+string's and `Math`'s are. A `Min` or `Max` that is static and not an extension, `Math.Max` or
+`int.Max`, is `MathMethod`'s; one that is an extension, `xs.Max()`, is `Linq`'s
+([DEC0033](../decisions/0033-string-and-math-methods-are-swapped-for-their-twin-by-default-en.md)).
+
+**`StringMethod` and `MathMethod` skip what cannot change.** `s.IndexOf(c) >= 0` asks whether `c`
+is there, and the last occurrence exists exactly when the first does, so the swap is never made on
+a presence test; `s.IndexOf(c) == 0` asks where `c` is, and is swapped. `Math.Floor((double)n)` of
+an integer is never swapped for `Ceiling` either: both return `n`.
 
 ## Choosing a catalogue
 

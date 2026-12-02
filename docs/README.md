@@ -20,7 +20,7 @@ The conceptual path. Read them in order the first time.
 | --- | --- |
 | [Getting started](./guides/getting-started-en.md) | install, a first run, a report read line by line, a survivor killed |
 | [Core concepts](./guides/core-concepts-en.md) | what a mutant is, the five verdicts, how a run works, how the score is computed |
-| [The mutators](./guides/mutators-en.md) | the sixteen families, what each one asks of your tests, and how to choose a catalogue |
+| [The mutators](./guides/mutators-en.md) | the eighteen families, what each one asks of your tests, and how to choose a catalogue |
 | [Reading a report](./guides/reading-a-report-en.md) | the console report section by section, the JSON report, the exit codes |
 | [Judging a pull request](./guides/pull-requests-en.md) | `--since`: a verdict on a change in seconds, and why it prints no score |
 | [Continuous integration](./guides/continuous-integration-en.md) | gates, deadlines, series over several jobs, a ready-made GitHub Actions job |

@@ -97,10 +97,13 @@ what the contract is for.
 | Results | `KillMutants.Reporting` | `MutationTestReport`, console and JSON writers, progress |
 | CLI | `KillMutants.Cli` | `dotnet killmutants`, thresholds and exit codes (DEC0009) |
 
-**The catalogue.** Sixteen families, each a separate `IMutator`, each with its own tests and each
-exercised end to end against a real fixture project. Fifteen run by default; `NumericLiteral` runs
-only when `--with` adds it or `--mutators` names it (DEC0019). `Linq` was opt-in until it had been
-measured (DEC0024), and runs by default since (DEC0027).
+**The catalogue.** Eighteen families, each a separate `IMutator`, each with its own tests and each
+checked against a corpus of compiled C# for mutants that compile and change what is emitted; all but
+`Linq`, `StringMethod`, `MathMethod` and `NumericLiteral` are also exercised end to end against a
+real fixture project. Seventeen run by default; `NumericLiteral` runs only when `--with` adds it or
+`--mutators` names it (DEC0019). `Linq` was opt-in until it had been measured (DEC0024), and runs by
+default since (DEC0027). `StringMethod` and `MathMethod` entered the default catalogue measured,
+and took `Math.Min` and `Max` from `Linq` (DEC0033).
 
 | Family | Rewrites | Into |
 |---|---|---|
@@ -120,7 +123,9 @@ measured (DEC0024), and runs by default since (DEC0027).
 | `StringLiteral` | `"text"` | `""`, and `""` into a non-empty string |
 | `Statement` | a statement that only calls something: `f();`, `await f();`, `x?.f();`, `new X();` - unless it assigns a variable (`=` or `out`) or calls a `[Conditional]` method; and a `yield return`, unless it assigns a variable or is the only one of its iterator (#62) | `{ }` - DEC0020 |
 | `NumericLiteral` *(opt-in)* | an integer literal in the initializer of a constant, a field or a property, outside a pattern - a `const` only when its own project reads it | `n + 1` and `n - 1`, each only when it keeps the literal's type and fits the type it is used as |
-| `Linq` | a call to one member of eleven pairs - `Any`/`All`, `Min`/`Max`, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` - when the counterpart binds to a twin: a method of the same containing type, with the same return type, returned the same way | the counterpart - DEC0024 |
+| `Linq` | a call to one member of eleven pairs - `Any`/`All`, `Min`/`Max` unless static and not an extension, `MinBy`/`MaxBy`, `OrderBy`/`OrderByDescending`, `ThenBy`/`ThenByDescending`, `Order`/`OrderDescending`, `Skip`/`Take`, `SkipWhile`/`TakeWhile`, `SkipLast`/`TakeLast`, `Union`/`Intersect`, `Concat`/`Except` - when the counterpart binds to a twin: a method of the same containing type, with the same return type, returned the same way | the counterpart - DEC0024 |
+| `StringMethod` | a call to one member of seven pairs - `StartsWith`/`EndsWith`, `TrimStart`/`TrimEnd`, `ToUpper`/`ToLower`, `ToUpperInvariant`/`ToLowerInvariant`, `PadLeft`/`PadRight`, `IndexOf`/`LastIndexOf`, `IndexOfAny`/`LastIndexOfAny` - when the counterpart binds to a twin, unless an index search is only compared to tell found from not found (`>= 0`, `< 0`, `> -1`, `<= -1`, `== -1`, `!= -1`, either way round or as a pattern) | the counterpart - DEC0033 |
+| `MathMethod` | a call to a static method that is not an extension, named `Min`, `Max`, `MinMagnitude`, `MaxMagnitude`, `Floor`, `Ceiling`, `BitIncrement`, `BitDecrement`, a trigonometric or hyperbolic function, `Exp`, `Log`, `Pow`, `ReciprocalEstimate` or `ReciprocalSqrtEstimate`, unless a `Floor` or `Ceiling` rounds an integer | each replacement Stryker.NET's math mutator names that binds to a twin: `Min` ↔ `Max`, `Floor` ↔ `Ceiling`, `Sin` → `Sinh`, `Cos`, `Tan`, `Log` → `Exp`, `Pow` - DEC0033 |
 
 **What it deliberately does not mutate.** The catalogue is selective rather than exhaustive: every
 mutant costs a test run, so an operator earns its place by the signal it carries. The inventory below

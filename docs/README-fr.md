@@ -22,7 +22,7 @@ Le parcours conceptuel. Lisez-les dans l'ordre la première fois.
 | --- | --- |
 | [Démarrer](./guides/getting-started-fr.md) | l'installation, une première exécution, un rapport lu ligne à ligne, un survivant tué |
 | [Concepts fondamentaux](./guides/core-concepts-fr.md) | ce qu'est un mutant, les cinq verdicts, comment se déroule une exécution, comment le score est calculé |
-| [Les mutateurs](./guides/mutators-fr.md) | les seize familles, ce que chacune demande à vos tests, et comment choisir un catalogue |
+| [Les mutateurs](./guides/mutators-fr.md) | les dix-huit familles, ce que chacune demande à vos tests, et comment choisir un catalogue |
 | [Lire un rapport](./guides/reading-a-report-fr.md) | le rapport console section par section, le rapport JSON, les codes de sortie |
 | [Juger une pull request](./guides/pull-requests-fr.md) | `--since` : un verdict sur une modification en quelques secondes, et pourquoi il n'affiche aucun score |
 | [Intégration continue](./guides/continuous-integration-fr.md) | barrières de qualité (gates), échéances, séries réparties sur plusieurs jobs, un job GitHub Actions prêt à l'emploi |
