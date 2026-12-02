@@ -134,3 +134,4 @@ request.
 | [DEC0030](0030-a-dependabot-pull-request-needs-no-agreement-while-its-head-is-dependabots-own-signed-commit-en.md) | A Dependabot pull request needs no Contributor Agreement while its head is Dependabot's own signed commit | Accepted |
 | [DEC0031](0031-a-verdict-log-line-carries-the-judgements-duration-which-the-report-does-not-en.md) | A verdict log line carries how long its judgement took, which the JSON report does not | Accepted |
 | [DEC0032](0032-the-tool-is-built-for-each-supported-runtime-en.md) | The tool is built for .NET 10 and for .NET 11, and the machine's runtime picks its build | Accepted |
+| [DEC0033](0033-string-and-math-methods-are-swapped-for-their-twin-by-default-en.md) | `StringMethod` and `MathMethod` swap a method for its twin by default, from Stryker.NET's lists, and `Math.Min` and `Max` move out of `Linq` | Accepted |
