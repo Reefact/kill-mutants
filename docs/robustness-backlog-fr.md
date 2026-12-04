@@ -1526,3 +1526,63 @@ fournisseur. `The_key_file_above_the_project_is_an_input_of_the_compilation` tie
 moitié de la règle des entrées, et `AnalyzerInputTests.The_key_a_project_signs_with_is_one_of_its_inputs`
 la seconde, depuis les deux requêtes qui lisent les entrées d'un projet, pour un projet qui signe et
 un qui ne signe pas.
+
+---
+
+## RB-036 — Un projet dont `obj` n'est pas à côté de lui ne peut pas voir sa ligne de commande de compilation lue · OUVERT
+
+**Comment il a été trouvé.** En lisant les notes de la version 5.2.0 de Stryker.NET pour ce qu'elles
+disent du terrain. Son `fix(analysis): incorrect SolutionDir property` (#4043, qui ferme #4032)
+répare un projet dont le `Directory.Build.props` construit `BaseIntermediateOutputPath` à partir de
+`$(SolutionDir)` : Stryker cherchait les assemblies de référence sous le dossier du projet au lieu de
+celui de la solution. La question était de savoir si cette forme atteint cet outil, et c'est le cas -
+pas à travers `SolutionDir`, et pas de la façon dont Stryker échoue.
+
+**Ce qui se passe.** Reproduit à `44ca3be`, sur une copie du dépôt compilée pour `net10.0`
+uniquement (le `global.json` d'ici demande le SDK 11, absent de la machine) et exécutée sur une copie
+de `tests/fixtures/single`, qui mesure 29 mutants en l'état. Avec les propriétés ci-dessous dans le
+`Directory.Build.props`, l'exécution met `Sample.Library` de côté et ne mesure rien, code de sortie 2 :
+
+```text
+Set aside - Sample.Library (could not be analysed)
+  MSBuild reported an empty compiler command line. The project may not have been built.
+```
+
+| Le `Directory.Build.props` fixe                                        | Résultat        |
+| ---                                                                    | ---             |
+| rien                                                                   | 29 mutants      |
+| `BaseOutputPath` à côté de la solution                                 | 29 mutants      |
+| `BaseIntermediateOutputPath` à côté de la solution                     | mis de côté     |
+| `BaseIntermediateOutputPath` depuis `$(SolutionDir)` (le #4032 de Stryker) | mis de côté |
+| `UseArtifactsOutput` = `true`                                          | mis de côté     |
+
+`SolutionDir` est donc accessoire : `$(MSBuildThisFileDirectory)` échoue de la même façon. Ce qui
+échoue, c'est de déplacer `obj`, par quelque voie que ce soit - et `UseArtifactsOutput` est
+l'interrupteur propre au SDK pour cela, rien d'exotique.
+
+**Pourquoi.** `MsBuildQuery.ForceCompileToRun` force MSBuild à relancer `CoreCompile` en supprimant
+le `*.CoreCompileInputs.cache` que lit son contrôle d'incrémentalité (RB-012), et le cherche dans
+`<projet>/obj`, écrit en dur. Avec `obj` ailleurs, le cache n'est jamais trouvé, la requête s'exécute
+après une vraie compilation, MSBuild juge le projet à jour, saute `CoreCompile` et ne publie aucune
+ligne de commande. Confirmé plutôt que supposé : sur une copie jetable du code, supprimer aussi les
+caches sous l'`obj` déplacé fait mesurer à ce même projet ses 29 mutants.
+
+**Ce que `SolutionDir` change, pour mémoire.** MSBuild le laisse indéfini pour un projet compilé seul
+(`-getProperty:SolutionDir` répond `*Undefined*`), ce qui est la façon dont chaque requête d'ici
+compile ; un chemin construit à partir de lui tombe donc sous le projet là où la compilation de
+solution de l'utilisateur le met à la racine. Les deux arborescences sont cohérentes avec
+elles-mêmes et l'exécution n'a pas besoin qu'elles concordent, mais un outil qui lirait l'`obj` de
+l'utilisateur plutôt que le sien se tromperait comme le #4032. Celui-ci ne le fait pas.
+
+**Ce qu'il faudrait pour le fermer.** Demander à MSBuild où se trouve le répertoire intermédiaire,
+avec le `-getProperty` que les autres requêtes utilisent déjà, et y supprimer le cache. C'est lire la
+propriété, non la rediriger, ce qui n'encourt pas l'objection de RB-012 à un `IntermediateOutputPath`
+global. Savoir si c'est `IntermediateOutputPath` ou `BaseIntermediateOutputPath` qu'il faut lire - le
+premier porte la configuration et le framework, le second la racine - n'est pas tranché ici, pas plus
+que de savoir si un projet multi-cibles demande une réponse par framework.
+
+**Nos tests.** Aucun pour l'instant. Le test qui échoue est la dernière ligne du tableau : une
+fixture à côté de `tests/fixtures/single` dont le `Directory.Build.props` fixe `UseArtifactsOutput`,
+exécutée de bout en bout, qui doit mesurer au lieu de mettre de côté. Une fixture qui déplace `obj`
+par `BaseIntermediateOutputPath` est le second cas, car les deux ne suivent pas le même chemin dans
+MSBuild.
